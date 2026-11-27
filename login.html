@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frut Bom - Login Administrativo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="topbar-container">
+            <div class="brand-group">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-ice-cream"></i>
+                </div>
+                <div>
+                    <h1 class="brand-title">Frut Bom</h1>
+                    <p class="brand-subtitle">Sorveteria & Gelateria</p>
+                </div>
+            </div>
+
+            <nav class="nav-links">
+                <a href="index.html" class="nav-link">Novo Pedido</a>
+                <a href="login.html" class="nav-link active">Administração</a>
+            </nav>
+
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                <span>Atendimento Online • Cascavel</span>
+            </div>
+        </div>
+
+        <div class="steps-bar">
+            <div class="steps-track" style="justify-content: center;">
+                <div class="step-indicator active">
+                    <span class="step-circle"><i class="fa-solid fa-lock"></i></span>
+                    <span class="step-text">Acesso Restrito ao Painel</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-wrapper" style="justify-content: center;">
+        <div class="order-layout" style="grid-template-columns: 1fr; max-width: 550px; margin: 0 auto;">
+
+            <!-- Painel de Login -->
+            <div class="panel-card">
+                <section id="step-1" class="step-content">
+                    <div class="step-header" style="text-align: center; margin-bottom: 1.5rem;">
+                        <div>
+                            <h2 class="step-title">Área Administrativa</h2>
+                            <p class="step-subtitle">Entre com suas credenciais para acessar o painel de pedidos e cozinha.</p>
+                        </div>
+                    </div>
+
+                    <form onsubmit="handleLogin(event)">
+                        <div class="review-box">
+                            <div class="form-group">
+                                <label class="form-label">E-mail ou Usuário</label>
+                                <div style="position: relative;">
+                                    <input type="text" id="login-email" class="form-control" placeholder="admin@frutbom.com" required style="padding-left: 2.5rem;">
+                                    <i class="fa-solid fa-envelope" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted, #888);"></i>
+                                </div>
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 1rem;">
+                                <label class="form-label">Senha</label>
+                                <div style="position: relative;">
+                                    <input type="password" id="login-password" class="form-control" placeholder="••••••••" required style="padding-left: 2.5rem;">
+                                    <i class="fa-solid fa-key" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted, #888);"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step-actions" style="margin-top: 1.5rem;">
+                            <a href="index.html" class="btn btn-outline">Voltar ao Início</a>
+                            <button type="submit" class="btn btn-primary" style="flex: 1;">Entrar no Sistema</button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>
