@@ -1,17 +1,5 @@
 // main.js
 
-const STORAGE_ORDERS = 'fbsys_orders';
-const STORAGE_PRODUCTS = 'fbsys_products';
-
-const fallbackProducts = [
-    { id: 1, name: 'Chocolate 70%', category: 'Sabor', tag: 'Artesanal', available: true },
-    { id: 2, name: 'Morango Real', category: 'Sabor', tag: 'Sem Glúten', available: true },
-    { id: 3, name: 'Ninho c/ Nutella', category: 'Sabor', tag: 'Favorito', available: true },
-    { id: 4, name: 'Menta c/ Chips', category: 'Sabor', tag: 'Refrescante', available: true },
-    { id: 5, name: 'Sorbet de Manga', category: 'Sabor', tag: '0% Lactose', available: true },
-    { id: 6, name: 'Pistache Premium', category: 'Sabor', tag: 'Especial', available: false }
-];
-
 let orderState = {
     step: 1,
     container: null,
@@ -24,20 +12,56 @@ let orderState = {
     }
 };
 
-function getCatalogFlavors() {
-    const saved = localStorage.getItem(STORAGE_PRODUCTS);
-    const list = saved ? JSON.parse(saved) : fallbackProducts;
-    if (!saved) {
-        localStorage.setItem(STORAGE_PRODUCTS, JSON.stringify(fallbackProducts));
-    }
-    return list.filter(item => item.category === 'Sabor');
+// TODO: Substituir pelo GET da API de recipientes/bases
+async function getCatalogContainers() {
+    const containers = []; // Resposta da API: lista de recipientes
+    return containers;
 }
 
-function renderFlavorCards() {
-    const container = document.getElementById('flavors-container');
-    const flavors = getCatalogFlavors();
+// TODO: Substituir pelo GET da API de produtos/sabores
+async function getCatalogFlavors() {
+    const flavors = []; // Resposta da API: lista de sabores
+    return flavors;
+}
+
+// TODO: Substituir pelo GET da API de caldas e toppings
+async function getCatalogExtras() {
+    const extras = {
+        syrups: [],   // Resposta da API: lista de caldas
+        toppings: []  // Resposta da API: lista de toppings crocantes
+    };
+    return extras;
+}
+
+async function renderContainerCards() {
+    const container = document.getElementById('containers-container');
+    const items = await getCatalogContainers();
     container.innerHTML = '';
 
+    // Estrutura HTML pronta para receber cada recipiente vindo da API
+    items.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'container-option';
+        div.onclick = () => selectContainer(item.name, item.price, item.maxFlavors, div);
+
+        div.innerHTML = `
+            <div>
+                <div class="container-name">${item.name || ''}</div>
+                <div class="container-info">${item.info || ''}</div>
+            </div>
+            <span class="container-price">R$ ${(item.price ?? 0).toFixed(2).replace('.', ',')}</span>
+        `;
+
+        container.appendChild(div);
+    });
+}
+
+async function renderFlavorCards() {
+    const container = document.getElementById('flavors-container');
+    const flavors = await getCatalogFlavors();
+    container.innerHTML = '';
+
+    // Estrutura HTML pronta para receber cada sabor vindo da API
     flavors.forEach(item => {
         const currentQty = orderState.flavors[item.name] || 0;
         const card = document.createElement('div');
@@ -46,22 +70,22 @@ function renderFlavorCards() {
         if (item.available) {
             card.innerHTML = `
                 <div>
-                    <div class="flavor-name">${item.name}</div>
-                    <span class="flavor-tag">${item.tag}</span>
+                    <div class="flavor-name">${item.name || ''}</div>
+                    <span class="flavor-tag">${item.tag || ''}</span>
                 </div>
                 <div class="flavor-controls">
                     <span class="container-info">Disponível</span>
                     <div class="qty-group">
-                        <button type="button" class="qty-btn" onclick="changeFlavorQty('${item.name}', -1)">-</button>
-                        <span id="qty-${item.name}" class="qty-value">${currentQty}</span>
-                        <button type="button" class="qty-btn add" onclick="changeFlavorQty('${item.name}', 1)">+</button>
+                        <button type="button" class="qty-btn" onclick="changeFlavorQty('${item.name || ''}', -1)">-</button>
+                        <span id="qty-${item.name || ''}" class="qty-value">${currentQty}</span>
+                        <button type="button" class="qty-btn add" onclick="changeFlavorQty('${item.name || ''}', 1)">+</button>
                     </div>
                 </div>
             `;
         } else {
             card.innerHTML = `
                 <div>
-                    <div class="flavor-name">${item.name}</div>
+                    <div class="flavor-name">${item.name || ''}</div>
                     <span class="flavor-tag">Esgotado</span>
                 </div>
                 <div class="flavor-controls">
@@ -73,6 +97,36 @@ function renderFlavorCards() {
 
         container.appendChild(card);
     });
+}
+
+async function renderToppingOptions() {
+    const syrupsContainer = document.getElementById('syrups-container');
+    const toppingsContainer = document.getElementById('toppings-container');
+    const { syrups, toppings } = await getCatalogExtras();
+
+    syrupsContainer.innerHTML = '';
+    toppingsContainer.innerHTML = '';
+
+    const createOptionElement = (item) => {
+        const label = document.createElement('label');
+        label.className = 'topping-option';
+        const price = item.price ?? 0;
+
+        label.innerHTML = `
+            <span class="topping-left">
+                <input type="checkbox" onchange="toggleTopping('${item.name || ''}', ${price}, this)">
+                <span>${item.name || ''}</span>
+            </span>
+            <span class="topping-price ${price === 0 ? 'free' : ''}">
+                ${price === 0 ? 'Grátis' : '+R$ ' + price.toFixed(2).replace('.', ',')}
+            </span>
+        `;
+        return label;
+    };
+
+    // Estrutura HTML pronta para receber caldas e toppings da API
+    syrups.forEach(item => syrupsContainer.appendChild(createOptionElement(item)));
+    toppings.forEach(item => toppingsContainer.appendChild(createOptionElement(item)));
 }
 
 function selectContainer(name, price, maxFlavors, cardElement) {
@@ -123,7 +177,7 @@ function changeFlavorQty(flavorName, delta) {
 
 function resetFlavorUI() {
     document.querySelectorAll('[id^="qty-"]').forEach(el => el.innerText = '0');
-    const max = orderState.container ? orderState.container.maxFlavors : 2;
+    const max = orderState.container ? orderState.container.maxFlavors : 0;
     document.getElementById('flavor-counter').innerText = `0 de ${max} selecionados`;
     document.getElementById('btn-step2-next').disabled = true;
 }
@@ -232,7 +286,7 @@ function goToStep(stepNumber) {
     }
 }
 
-function submitOrder() {
+async function submitOrder() {
     const nameInput = document.getElementById('customer-name').value.trim();
     if (!nameInput) {
         alert('Por favor, informe o nome do cliente para identificar o pedido.');
@@ -244,26 +298,26 @@ function submitOrder() {
     orderState.customer.phone = document.getElementById('customer-phone').value.trim();
     orderState.customer.payment = document.getElementById('payment-method').value;
 
-    const randomOrderId = String(Math.floor(105 + Math.random() * 890));
     const toppingsTotal = orderState.toppings.reduce((sum, item) => sum + item.price, 0);
     const grandTotal = orderState.container.price + toppingsTotal;
 
-    // Salva na fila da cozinha (cozinha.html)
-    const existingOrders = JSON.parse(localStorage.getItem(STORAGE_ORDERS) || '[]');
-    existingOrders.unshift({
-        id: randomOrderId,
+    const payload = {
         customer: orderState.customer.name,
+        phone: orderState.customer.phone,
+        payment: orderState.customer.payment,
         container: orderState.container.name,
         flavors: Object.entries(orderState.flavors).map(([f, q]) => `${f} (${q}x)`),
         toppings: orderState.toppings.map(t => t.name),
-        status: 'recebido',
-        minutesAgo: 0,
         total: grandTotal
-    });
-    localStorage.setItem(STORAGE_ORDERS, JSON.stringify(existingOrders));
+    };
 
-    document.getElementById('order-id').innerText = randomOrderId;
+    // TODO: Enviar `payload` via POST para a API e obter ID e tempo médio
+    const createdOrderId = '';
+    const avgPrepTime = '';
+
+    document.getElementById('order-id').innerText = createdOrderId;
     document.getElementById('success-customer-name').innerText = orderState.customer.name;
+    document.getElementById('success-avg-time').innerText = avgPrepTime;
 
     document.querySelectorAll('.step-content').forEach(sec => sec.classList.add('hidden'));
     document.getElementById('step-success').classList.remove('hidden');
@@ -284,7 +338,9 @@ function resetForm() {
     document.querySelectorAll('.container-option').forEach(card => card.classList.remove('selected'));
 
     resetFlavorUI();
+    renderContainerCards();
     renderFlavorCards();
+    renderToppingOptions();
 
     document.getElementById('btn-step1-next').disabled = true;
     document.getElementById('step-success').classList.add('hidden');
@@ -294,6 +350,8 @@ function resetForm() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    renderContainerCards();
     renderFlavorCards();
+    renderToppingOptions();
     updateSummary();
 });

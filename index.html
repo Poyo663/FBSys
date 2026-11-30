@@ -21,14 +21,15 @@
                 </div>
             </div>
 
-            <nav class="nav-links">
-                <a href="index.html" class="nav-link active">Novo Pedido</a>
-                <a href="login.html" class="nav-link">Administração</a>
-            </nav>
+            <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                <div class="status-badge">
+                    <span class="status-dot"></span>
+                    <span>Atendimento Online • Cascavel</span>
+                </div>
 
-            <div class="status-badge">
-                <span class="status-dot"></span>
-                <span>Atendimento Online • Cascavel</span>
+                <a href="login.html" class="btn btn-outline btn-sm" style="text-decoration: none;">
+                    <i class="fa-solid fa-lock"></i> Acesso Funcionários
+                </a>
             </div>
         </div>
 
@@ -76,39 +77,7 @@
                         </div>
                     </div>
 
-                    <div class="container-grid">
-                        <div onclick="selectContainer('Copo 200ml', 8.00, 2, this)" class="container-option">
-                            <div>
-                                <div class="container-name">Copo 200ml</div>
-                                <div class="container-info">Até 2 bolas de sorvete</div>
-                            </div>
-                            <span class="container-price">R$ 8,00</span>
-                        </div>
-
-                        <div onclick="selectContainer('Copo 300ml', 12.00, 3, this)" class="container-option">
-                            <div>
-                                <div class="container-name">Copo 300ml</div>
-                                <div class="container-info">Até 3 bolas de sorvete</div>
-                            </div>
-                            <span class="container-price">R$ 12,00</span>
-                        </div>
-
-                        <div onclick="selectContainer('Casquinha Simples', 9.50, 2, this)" class="container-option">
-                            <div>
-                                <div class="container-name">Casquinha Simples</div>
-                                <div class="container-info">Crocante, até 2 bolas</div>
-                            </div>
-                            <span class="container-price">R$ 9,50</span>
-                        </div>
-
-                        <div onclick="selectContainer('Cascão Especial', 15.00, 3, this)" class="container-option">
-                            <div>
-                                <div class="container-name">Cascão Especial</div>
-                                <div class="container-info">Borda recheada de Nutella, até 3 bolas</div>
-                            </div>
-                            <span class="container-price">R$ 15,00</span>
-                        </div>
-                    </div>
+                    <div class="container-grid" id="containers-container"></div>
 
                     <div class="step-actions end">
                         <button onclick="goToStep(2)" id="btn-step1-next" disabled class="btn btn-primary">
@@ -122,12 +91,11 @@
                     <div class="step-header">
                         <div>
                             <h2 class="step-title">2. Selecione os Sabores</h2>
-                            <p class="step-subtitle">Você pode escolher até <strong id="max-flavors-count">2</strong> bola(s).</p>
+                            <p class="step-subtitle">Você pode escolher até <strong id="max-flavors-count">0</strong> bola(s).</p>
                         </div>
-                        <span id="flavor-counter" class="counter-pill">0 de 2 selecionados</span>
+                        <span id="flavor-counter" class="counter-pill">0 de 0 selecionados</span>
                     </div>
 
-                    <!-- Renderizado dinamicamente a partir do catálogo -->
                     <div class="flavors-grid" id="flavors-container"></div>
 
                     <div class="step-actions">
@@ -148,66 +116,10 @@
                     </div>
 
                     <div class="group-label">Caldas</div>
-                    <div class="toppings-grid">
-                        <label class="topping-option">
-                            <span class="topping-left">
-                                <input type="checkbox" onchange="toggleTopping('Calda de Chocolate', 0.00, this)">
-                                <span>Calda de Chocolate</span>
-                            </span>
-                            <span class="topping-price free">Grátis</span>
-                        </label>
-
-                        <label class="topping-option">
-                            <span class="topping-left">
-                                <input type="checkbox" onchange="toggleTopping('Calda de Morango', 0.00, this)">
-                                <span>Calda de Morango</span>
-                            </span>
-                            <span class="topping-price free">Grátis</span>
-                        </label>
-
-                        <label class="topping-option">
-                            <span class="topping-left">
-                                <input type="checkbox" onchange="toggleTopping('Caramelo Salgado', 1.50, this)">
-                                <span>Caramelo Salgado</span>
-                            </span>
-                            <span class="topping-price">+R$ 1,50</span>
-                        </label>
-                    </div>
+                    <div class="toppings-grid" id="syrups-container"></div>
 
                     <div class="group-label">Toppings Crocantes</div>
-                    <div class="toppings-grid">
-                        <label class="topping-option">
-                            <span class="topping-left">
-                                <input type="checkbox" onchange="toggleTopping('Granulado Premium', 1.00, this)">
-                                <span>Granulado Premium</span>
-                            </span>
-                            <span class="topping-price">+R$ 1,00</span>
-                        </label>
-
-                        <label class="topping-option">
-                            <span class="topping-left">
-                                <input type="checkbox" onchange="toggleTopping('Castanha Triturada', 2.00, this)">
-                                <span>Castanha Triturada</span>
-                            </span>
-                            <span class="topping-price">+R$ 2,00</span>
-                        </label>
-
-                        <label class="topping-option">
-                            <span class="topping-left">
-                                <input type="checkbox" onchange="toggleTopping('Confetes de Chocolate', 1.50, this)">
-                                <span>Confetes de Chocolate</span>
-                            </span>
-                            <span class="topping-price">+R$ 1,50</span>
-                        </label>
-
-                        <label class="topping-option">
-                            <span class="topping-left">
-                                <input type="checkbox" onchange="toggleTopping('Chantilly Fresco', 2.50, this)">
-                                <span>Chantilly Fresco</span>
-                            </span>
-                            <span class="topping-price">+R$ 2,50</span>
-                        </label>
-                    </div>
+                    <div class="toppings-grid" id="toppings-container"></div>
 
                     <div class="step-actions">
                         <button onclick="goToStep(2)" class="btn btn-outline">Voltar</button>
@@ -220,7 +132,7 @@
                     <div class="step-header">
                         <div>
                             <h2 class="step-title">4. Identificação e Finalização</h2>
-                            <p class="step-subtitle">Identifique o cliente para chamar pelo nome no balcão.</p>
+                            <p class="step-subtitle">Informe seu nome para chamarmos no balcão.</p>
                         </div>
                     </div>
 
@@ -260,10 +172,10 @@
 
                 <!-- TELA DE CONFIRMAÇÃO -->
                 <section id="step-success" class="success-box hidden">
-                    <span class="success-badge">Pedido #<span id="order-id">105</span> Enviado</span>
+                    <span class="success-badge">Pedido #<span id="order-id"></span> Enviado</span>
                     <h2 class="page-title">Pedido na Fila da Cozinha</h2>
                     <p class="page-desc" style="max-width:420px; margin:0.4rem auto;">
-                        Obrigado, <strong id="success-customer-name">Cliente</strong>. Seu pedido já foi encaminhado ao painel de preparo.
+                        Obrigado, <strong id="success-customer-name"></strong>. Seu pedido já foi encaminhado para preparo.
                     </p>
 
                     <div class="success-status-card">
@@ -273,13 +185,12 @@
                         </div>
                         <div class="status-row">
                             <span>Tempo Médio:</span>
-                            <strong>Aprox. 4 minutos</strong>
+                            <strong id="success-avg-time"></strong>
                         </div>
                     </div>
 
                     <div style="display:flex; gap:0.75rem; justify-content:center; margin-top:1.25rem;">
                         <button onclick="resetForm()" class="btn btn-choco">Fazer Novo Pedido</button>
-                        <a href="cozinha.html" class="btn btn-outline" style="text-decoration:none;">Ver na Cozinha</a>
                     </div>
                 </section>
 
