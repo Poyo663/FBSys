@@ -1,4 +1,6 @@
 // main.js
+const APIKEY = 'inv_admin_CWGlsZIL-F_yw5r4rTgVkDYI6t6dXeUhUs2H1CqOPXE';
+const APIURI = 'http://localhost:8000';
 
 let orderState = {
     step: 1,
@@ -70,8 +72,7 @@ async function renderFlavorCards() {
         if (item.available) {
             card.innerHTML = `
                 <div>
-                    <div class="flavor-name">${item.name || ''}</div>
-                    <span class="flavor-tag">${item.tag || ''}</span>
+                    <div class="flavor-name">${item.name}</div>
                 </div>
                 <div class="flavor-controls">
                     <span class="container-info">Disponível</span>
@@ -113,6 +114,7 @@ async function renderToppingOptions() {
         const price = item.price ?? 0;
 
         label.innerHTML = `
+
             <span class="topping-left">
                 <input type="checkbox" onchange="toggleTopping('${item.name || ''}', ${price}, this)">
                 <span>${item.name || ''}</span>
