@@ -1,9 +1,12 @@
 // cozinha.js
+const APIKEY = 'inv_admin_CWGlsZIL-F_yw5r4rTgVkDYI6t6dXeUhUs2H1CqOPXE';
+const APIURI = 'http://localhost:8000';
 
 // TODO: Substituir pelo GET da API de pedidos em aberto
 async function getOrders() {
-    const orders = []; // Resposta da API: lista de pedidos
-    return orders;
+    const result = await fetch(APIURI + `/venda/${APIKEY}`).then(blob => blob.json())
+    console.log(result);
+    return result;
 }
 
 // TODO: Substituir pelo GET da API de produtos
@@ -15,9 +18,9 @@ async function getProducts() {
 async function renderKanban() {
     const orders = await getOrders();
     const cols = {
-        recebido: document.getElementById('list-recebido'),
-        preparo: document.getElementById('list-preparo'),
-        pronto: document.getElementById('list-pronto')
+        Pendente: document.getElementById('list-recebido'),
+        Preparando: document.getElementById('list-preparo'),
+        'A Caminho': document.getElementById('list-pronto')
     };
 
     Object.values(cols).forEach(el => el.innerHTML = '');
@@ -29,17 +32,17 @@ async function renderKanban() {
         if (!cols[order.status]) return;
         counts[order.status]++;
 
-        const isDelayed = (order.minutesAgo || 0) >= 6 && order.status !== 'pronto';
+        const isDelayed = (order.minutesAgo || 0) >= 6 && order.status !== 'Entregue';
         const ticket = document.createElement('div');
         ticket.className = `order-ticket ${isDelayed ? 'delayed' : ''}`;
 
         let actionButton = '';
-        if (order.status === 'recebido') {
-            actionButton = `<button class="btn btn-primary btn-sm" onclick="advanceOrder('${order.id || ''}', 'preparo')">Iniciar Preparo</button>`;
-        } else if (order.status === 'preparo') {
-            actionButton = `<button class="btn btn-mint btn-sm" onclick="advanceOrder('${order.id || ''}', 'pronto')">Marcar Pronto</button>`;
-        } else if (order.status === 'pronto') {
-            actionButton = `<button class="btn btn-choco btn-sm" onclick="advanceOrder('${order.id || ''}', 'entregue')">Concluir Entrega</button>`;
+        if (order.status === 'Pendente') {
+            actionButton = `<button class="btn btn-primary btn-sm" onclick="advanceOrder('${order.id || ''}', 'Preparando')">Iniciar Preparo</button>`;
+        } else if (order.status === 'Preparando') {
+            actionButton = `<button class="btn btn-mint btn-sm" onclick="advanceOrder('${order.id || ''}', 'A Caminho')">Marcar Pronto</button>`;
+        } else if (order.status === 'A Caminho') {
+            actionButton = `<button class="btn btn-choco btn-sm" onclick="advanceOrder('${order.id || ''}', 'Entregue')">Concluir Entrega</button>`;
         }
 
         ticket.innerHTML = `
@@ -50,7 +53,7 @@ async function renderKanban() {
             <div class="ticket-customer">${order.customer || ''}</div>
             <div class="ticket-items">
                 <div><strong>Base:</strong> ${order.container || ''}</div>
-                <div><strong>Sabores:</strong> ${order.flavors ? order.flavors.join(', ') : ''}</div>
+                <div><strong>Sabores:</strong> ${order.name}</div>
                 <div><strong>Extras:</strong> ${order.toppings && order.toppings.length ? order.toppings.join(', ') : 'Sem adicionais'}</div>
             </div>
             <div class="ticket-actions">
@@ -67,7 +70,19 @@ async function renderKanban() {
 }
 
 async function advanceOrder(orderId, nextStatus) {
-    // TODO: Enviar PATCH/PUT para atualizar o status do pedido na API
+    const payload = {
+      id: orderId,
+      api_key: APIKEY,
+      new_status: nextStatus
+    }
+  await fetch(APIURI + `/venda/`, {
+      method: "PUT",
+      headers: {
+        "Accept": "application/json",
+        "Content-Type": "application/json"
+      },
+    body: JSON.stringify(payload)
+    });
     await renderKanban();
 }
 

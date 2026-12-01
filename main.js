@@ -20,9 +20,9 @@ async function getCatalogContainers() {
     return containers;
 }
 
-// TODO: Substituir pelo GET da API de produtos/sabores
 async function getCatalogFlavors() {
-    const flavors = []; // Resposta da API: lista de sabores
+    const flavors = (await fetch(APIURI + `/produto/${APIKEY}`).then(blob => blob.json()))
+      .map(item => { return { name: item.nome, id: item.id, available: true }});
     return flavors;
 }
 
@@ -67,6 +67,7 @@ async function renderFlavorCards() {
     flavors.forEach(item => {
         const currentQty = orderState.flavors[item.name] || 0;
         const card = document.createElement('div');
+        card.dataset.itemId = item.id;
         card.className = `flavor-card ${item.available ? '' : 'unavailable'}`;
 
         if (item.available) {
@@ -304,16 +305,37 @@ async function submitOrder() {
     const grandTotal = orderState.container.price + toppingsTotal;
 
     const payload = {
-        customer: orderState.customer.name,
-        phone: orderState.customer.phone,
-        payment: orderState.customer.payment,
-        container: orderState.container.name,
-        flavors: Object.entries(orderState.flavors).map(([f, q]) => `${f} (${q}x)`),
-        toppings: orderState.toppings.map(t => t.name),
-        total: grandTotal
+        // customer: orderState.customer.name,
+        // phone: orderState.customer.phone,
+        // payment: orderState.customer.payment,
+        // container: orderState.container.name,
+        // flavors: Object.entries(orderState.flavors).map(([f, q]) => `${f} (${q}x)`),
+        // toppings: orderState.toppings.map(t => t.name),
+        // total: grandTotal
+        comercio_apikey: APIKEY,
+        id_item: -1,
     };
 
     // TODO: Enviar `payload` via POST para a API e obter ID e tempo médio
+    const listaSabores = document.getElementById('flavors-container').children;
+    const keys = Object.keys(orderState.flavors);
+    for(k of keys) {
+      // console.log(k);
+      for(const sabor of listaSabores){
+        // console.log(sabor.children[0].children[0].textContent)
+        if(sabor.children[0].children[0].textContent === k) {
+          payload.id_item = sabor.dataset.itemId;
+          await fetch(APIURI + '/venda/', {
+            method: 'POST',
+            headers: {
+              "Accept": "application/json",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+          })
+        }
+      }
+    }
     const createdOrderId = '';
     const avgPrepTime = '';
 

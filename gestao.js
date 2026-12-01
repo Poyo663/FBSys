@@ -1,9 +1,14 @@
 // gestao.js
 
+const APIKEY = 'inv_admin_CWGlsZIL-F_yw5r4rTgVkDYI6t6dXeUhUs2H1CqOPXE';
+const APIURI = 'http://localhost:8000';
+
 // TODO: Substituir pelo GET da API de produtos
 async function getProducts() {
-    const products = []; // Resposta da API: lista de produtos
-    return products;
+    const flavors = (await fetch(APIURI + `/produto/${APIKEY}`).then(blob => blob.json()))
+      .map(item => { return { name: item.nome, id: item.id, available: true }});
+  console.log(flavors)
+    return flavors;
 }
 
 async function renderCatalog() {
@@ -45,13 +50,27 @@ async function addProduct(event) {
     if (!name || !tag) return;
 
     const payload = {
-        name,
-        category,
-        tag,
-        available: true
+        api_key: APIKEY,
+        produtos: [
+          {
+            nome: name,
+            preco: 4.99
+          }
+        ]
+        // category,
+        // tag,
+        // available: true
     };
 
     // TODO: Enviar `payload` via POST para a API de produtos
+    await fetch(APIURI + '/produto/new/', {
+      method: 'POST',
+      headers: {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload)
+    });
 
     document.getElementById('product-form').reset();
     await renderCatalog();
@@ -63,7 +82,14 @@ async function toggleProductStatus(id) {
 }
 
 async function removeProduct(id) {
-    // TODO: Enviar DELETE para remover o produto na API
+    const produto = await fetch(APIURI + '/produto/delete', {
+      method: 'POST',
+      headers: {
+        "Accept": "application/json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ api_key: APIKEY, id })
+    }).then(blob => blob.json());
     await renderCatalog();
 }
 
